@@ -1,5 +1,7 @@
 # Metamon x Perlmutter — midterm kit
 
+> **Final phase:** see [README_FINAL.md](README_FINAL.md).
+
 Small-scale Metamon reproduction: Small (15M) behavior cloning on Gen 1 OU human replays, plus 1 → 4 (→ 8) A100 DDP scaling.
 Nothing here edits metamon/amago; `train_scaling.py` wraps `metamon.rl.train`.
 

@@ -5,6 +5,7 @@ Does not modify metamon/amago. Adds:
   --steps_per_epoch N   upstream hardcodes 25k; smaller = more checkpoints / shorter profiling jobs
   --attn flash|vanilla  vanilla avoids needing flash-attn installed (keep it FIXED across scaling runs)
   --tf32                allow TF32 matmuls on A100 (speed ablation; off = paper-faithful fp32)
+  --find_unused false   DDP without find_unused_parameters (scaling ablation)
   --max_steps N         stop after N optimizer steps on this rank (hard cap for profiling)
   throughput CSV        $RESULTS_DIR/throughput_<run_name>.csv, written by rank 0
 
@@ -41,6 +42,8 @@ parser.add_argument("--split", choices=["train", "none"], default="train")
 parser.add_argument("--steps_per_epoch", type=int, default=25_000)
 parser.add_argument("--attn", choices=["flash", "vanilla"], default="flash")
 parser.add_argument("--tf32", action="store_true")
+parser.add_argument("--find_unused", choices=["true", "false"], default="true",
+                    help="false = DDP without find_unused_parameters (scaling ablation)")
 parser.add_argument("--max_steps", type=int, default=None)
 parser.add_argument("--tput_warmup", type=int, default=50, help="steps ignored before timing")
 parser.add_argument("--tput_window", type=int, default=100, help="steps per throughput sample")
@@ -125,6 +128,12 @@ if __name__ == "__main__":
         reward_function=reward_function,
         split=None if args.split == "none" else "train",
     )
+
+    if args.find_unused == "false":
+        import amago.experiment as _ae
+        from accelerate import DistributedDataParallelKwargs as _DDPK
+
+        _ae.DistributedDataParallelKwargs = lambda **kw: _DDPK(**{**kw, "find_unused_parameters": False})
 
     overrides = {}
     if args.attn == "vanilla":

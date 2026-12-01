@@ -1,0 +1,4 @@
+logs/*.out
+results/
+report_figs/
+__pycache__/
